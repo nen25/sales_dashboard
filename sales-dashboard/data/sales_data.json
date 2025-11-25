@@ -1,0 +1,7 @@
+[
+    {"year": 2023, "month": "Jan", "sales": 25000, "profit": 8000},
+    {"year": 2023, "month": "Feb", "sales": 27000, "profit": 9000},
+    {"year": 2023, "month": "Mar", "sales": 30000, "profit": 10000},
+    {"year": 2023, "month": "Apr", "sales": 32000, "profit": 11000},
+    {"year": 2023, "month": "May", "sales": 35000, "profit": 11500}
+]

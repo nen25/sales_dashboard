@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sales Dashboard (Single File)</title>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+
+        .header {
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .kpi-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 20px;
+            flex: 1;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        .filter {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">Sales Dashboard (Single File)</div>
+
+<div class="kpi-container">
+    <div class="kpi-card">
+        <h3>Total Sales</h3>
+        <p id="totalSales">Loading...</p>
+    </div>
+
+    <div class="kpi-card">
+        <h3>Total Profit</h3>
+        <p id="totalProfit">Loading...</p>
+    </div>
+
+    <div class="kpi-card">
+        <h3>Growth</h3>
+        <p id="growthRate">Loading...</p>
+    </div>
+</div>
+
+<div class="filter">
+    <label>Select Year:</label>
+    <select id="yearFilter"></select>
+</div>
+
+<canvas id="salesChart"></canvas>
+
+<script>
+    // Sample static data (NO extra file needed)
+    const salesData = [
+        {"year": 2023, "month": "Jan", "sales": 25000, "profit": 8000},
+        {"year": 2023, "month": "Feb", "sales": 27000, "profit": 9000},
+        {"year": 2023, "month": "Mar", "sales": 30000, "profit": 10000},
+        {"year": 2023, "month": "Apr", "sales": 32000, "profit": 11000},
+        {"year": 2023, "month": "May", "sales": 35000, "profit": 11500},
+
+        {"year": 2024, "month": "Jan", "sales": 40000, "profit": 13000},
+        {"year": 2024, "month": "Feb", "sales": 42000, "profit": 14000},
+        {"year": 2024, "month": "Mar", "sales": 45000, "profit": 15000}
+    ];
+
+    function fillYearFilter() {
+        const dropdown = document.getElementById("yearFilter");
+        const years = [...new Set(salesData.map(x => x.year))];
+
+        years.forEach(year => {
+            const opt = document.createElement("option");
+            opt.value = year;
+            opt.textContent = year;
+            dropdown.appendChild(opt);
+        });
+
+        dropdown.addEventListener("change", updateDashboard);
+    }
+
+    function calculateKPIs(filtered) {
+        let totalSales = filtered.reduce((sum, x) => sum + x.sales, 0);
+        let totalProfit = filtered.reduce((sum, x) => sum + x.profit, 0);
+        let growth = ((totalSales - 100000) / 100000) * 100;
+
+        document.getElementById("totalSales").innerText = "₹" + totalSales.toLocaleString();
+        document.getElementById("totalProfit").innerText = "₹" + totalProfit.toLocaleString();
+        document.getElementById("growthRate").innerText = growth.toFixed(2) + "%";
+    }
+
+    let chart;
+
+    function drawChart(filtered) {
+        const ctx = document.getElementById("salesChart");
+
+        if (chart) chart.destroy();
+
+        chart = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: filtered.map(x => x.month),
+                datasets: [{
+                    label: "Monthly Sales",
+                    data: filtered.map(x => x.sales),
+                    borderWidth: 2
+                }]
+            }
+        });
+    }
+
+    function updateDashboard() {
+        const year = parseInt(document.getElementById("yearFilter").value);
+        const filtered = salesData.filter(x => x.year === year);
+
+        calculateKPIs(filtered);
+        drawChart(filtered);
+    }
+
+    function init() {
+        fillYearFilter();
+        updateDashboard();
+    }
+
+    init();
+</script>
+
+</body>
+</html>
